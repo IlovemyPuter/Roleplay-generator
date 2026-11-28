@@ -112,3 +112,4 @@ savegame/
 .continue/
 context_generator.py
 llm_context_for_rpg.md
+llm_settings.json
