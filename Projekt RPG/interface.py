@@ -41,7 +41,8 @@ class CharacterSelectWindow:
         else:
             if data != "Anulowano wybór pliku.":
                 print(f"Błąd wczytywania: {data}")
-
+                messagebox.showerror("Błąd wczytywania gry", str(data), parent=self.root)
+                
     def trigger_character_generation(self):
         description = self.description_entry.get("1.0", tk.END).strip()
 

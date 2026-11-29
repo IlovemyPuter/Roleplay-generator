@@ -151,9 +151,10 @@ class _DummyVar:
         self._value = value
 
 
-def _make_dialog_stub(api_key="AIzaTestKey", model_name="gemini-3.8-flash", remember=False):
+def _make_dialog_stub(provider_name="gemini", api_key="AIzaTestKey", model_name="gemini-3.8-flash", remember=False):
     dialog = main.LlmStartupDialog.__new__(main.LlmStartupDialog)
     dialog.root = MagicMock()
+    dialog.provider_var = _DummyVar(provider_name)
     dialog.key_var = _DummyVar(api_key)
     dialog.model_var = _DummyVar(model_name)
     dialog.remember_var = _DummyVar(remember)
