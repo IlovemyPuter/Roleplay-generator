@@ -7,7 +7,7 @@ import llm_client
 from llm_client import Config, LLMConfigError, LLMError
 
 from pydantic import ValidationError
-from error_handler import build_user_error_message
+from error_handler import build_user_error_message, classify_api_error
 
 from config import DEFAULT_OLLAMA_BASE_URL, DEFAULT_OPENROUTER_BASE_URL, SUPPORTED_PROVIDERS, APP_DIR, SAVE_DIR, CHAT_TEMPERATURE, load_config
 
@@ -293,22 +293,6 @@ def format_retry_time(error_str: str) -> str:
     return value or "nieznany czas"
 
 
-def classify_api_error(error: Exception) -> str:
-    """Zwraca rodzaj błędu: limit, json, klucz, przeciazenie, timeout albo inny."""
-    text = str(error)
-    upper = text.upper()
-    if re.search(r"\b429\b", text) or "RESOURCE_EXHAUSTED" in upper:
-        return "limit"
-    if isinstance(error, (json.JSONDecodeError, ValidationError)) or "JSON" in upper or "ZARYS" in upper:
-        return "json"
-    if re.search(r"\b400\b", text) or "API_KEY_INVALID" in upper or "API KEY NOT VALID" in upper:
-        return "klucz"
-    if re.search(r"\b503\b", text) or "UNAVAILABLE" in upper:
-        return "przeciazenie"
-    if re.search(r"\b504\b", text) or "DEADLINE_EXCEEDED" in upper or "TIMEOUT" in upper or "TIMED OUT" in upper:
-        return "timeout"
-    return "inny"
-
 def verify_llm_credentials(
     api_key: str,
     model_name: str,
@@ -550,6 +534,7 @@ class HybridGMRoleplayChatApp(RoleplayChatApp):
         else:
             if data != "Anulowano wybór pliku.":
                 print(f"❌ Błąd wczytywania: {data}")
+                self.show_system_error(f"❌ {data}")
 
     def restore_loaded_session(self):
         """Odtwarza widok czatu oraz sesję LLM z wczytanej historii."""
@@ -611,6 +596,7 @@ class HybridGMRoleplayChatApp(RoleplayChatApp):
             if answer is True:  # Wybrano "Tak" -> zapisujemy i wracamy
                 success, result = save_game(
                     character=self.character,
+                    player_character=self.player_character,
                     system_instruction=self.system_instruction,
                     chat_history=self.clean_chat_history,
                     turning_points=self.turning_points,
